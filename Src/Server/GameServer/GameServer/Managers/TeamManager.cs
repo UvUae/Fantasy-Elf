@@ -1,0 +1,58 @@
+﻿using Common;
+using GameServer.Entities;
+using GameServer.Models;
+using GameServer.Services;
+using SkillBridge.Message;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+
+namespace GameServer.Managers
+{
+    class TeamManager : Singleton<TeamManager>
+    {
+        public List<Team> Teams = new List<Team>();
+        public Dictionary<int, Team> CharacterTeams = new Dictionary<int, Team>();
+
+        public void Init()
+        {
+
+        }
+
+        public Team GetTeamByCharacter(int characterId)
+        {
+            Team team = null;
+            this.CharacterTeams.TryGetValue(characterId, out team);
+            return team;
+        }
+
+        public void AddTeamMember(Character leader, Character member = null)
+        {
+            if (leader.Team == null)
+                leader.Team = CreateTeam(leader);
+
+            if (member != null)
+                leader.Team.AddMember(member);
+        }
+
+        Team CreateTeam(Character leader)
+        {
+            Team team = null;
+            for (int i = 0; i < this.Teams.Count; i++)
+            {
+                team = this.Teams[i];
+                if (team.Members.Count == 0)
+                {
+                    team.AddMember(leader);
+                    return team;
+                }
+            }
+            team = new Team(leader);
+            this.Teams.Add(team);
+            team.Id = this.Teams.Count;
+            return team;
+        }
+    }
+}
